@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useSession } from '@/lib/session'
 import { clearReturn, getReturn } from '@/lib/returnTo'
@@ -14,9 +14,15 @@ export function Redirecting() {
   const { loading, user, profile } = useSession()
   const navigate = useNavigate()
   const [target, setTarget] = useState<string | null>(null)
+  // Decide once. Auth events right after sign-in (Google especially) reload
+  // the session and profile several times; re-running this effect used to
+  // cancel the pending redirect after the return URL had been cleared.
+  const decided = useRef(false)
 
   useEffect(() => {
+    if (decided.current) return
     if (loading || (user && !profile)) return
+    decided.current = true
     if (!user) {
       navigate('/', { replace: true })
       return
@@ -32,9 +38,11 @@ export function Redirecting() {
       return
     }
     setTarget(ret)
-    clearReturn()
-    const t = setTimeout(() => window.location.assign(ret), 700)
-    return () => clearTimeout(t)
+    // Not cancelled on re-render: once decided, the redirect always happens.
+    setTimeout(() => {
+      clearReturn()
+      window.location.assign(ret)
+    }, 700)
   }, [loading, user, profile, navigate])
 
   if (!target) return <Waiting />
