@@ -47,7 +47,7 @@ Decisions made while building auth.praneeth-rdy.com and optional sync. Newest la
 ### Session sharing across subdomains
 - The Supabase session is kept in **a cookie on `.praneeth-rdy.com`** (Secure, SameSite=Lax), so every app subdomain can read it. `@supabase/ssr`'s `createBrowserClient` is used with a cookie domain.
 - **Differs from the design's suggestion:** the design suggests an HttpOnly cookie. That needs a server to set it, and these sites are static GitHub Pages, so the cookie is readable by JavaScript on the praneeth-rdy.com subdomains. This is the standard Supabase browser setup. Any script running on any `*.praneeth-rdy.com` subdomain could read the session, so the apps must never load untrusted third-party scripts on pages that touch sync. *(Claude; flagged to the owner)*
-- **Return URLs are allowlisted:** `https://vibeboard.praneeth-rdy.com`, `https://nxt.praneeth-rdy.com`, `https://remember.praneeth-rdy.com`, plus `localhost` in development builds only. Any other `return` value is ignored.
+- **Return URLs are allowlisted:** `https://vibeboard.praneeth-rdy.com`, `https://nxt.praneeth-rdy.com`, `https://remember.praneeth-rdy.com`. Any other `return` value, localhost included, is ignored. *(localhost allowance removed 2026-12-14, owner)*
 
 ### Sync model
 - **Per item, not one snapshot per app.** *(owner)*

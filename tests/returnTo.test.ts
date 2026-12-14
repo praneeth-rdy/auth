@@ -3,9 +3,9 @@ import { safeReturn } from '../src/lib/returnTo'
 
 describe('safeReturn', () => {
   it('accepts the apps', () => {
-    expect(safeReturn('https://nxt.praneeth-rdy.com/settings', false)).toBe('https://nxt.praneeth-rdy.com/settings')
-    expect(safeReturn('https://vibeboard.praneeth-rdy.com/b/abc?x=1', false)).toBe('https://vibeboard.praneeth-rdy.com/b/abc?x=1')
-    expect(safeReturn('https://remember.praneeth-rdy.com/', false)).toBe('https://remember.praneeth-rdy.com/')
+    expect(safeReturn('https://nxt.praneeth-rdy.com/settings')).toBe('https://nxt.praneeth-rdy.com/settings')
+    expect(safeReturn('https://vibeboard.praneeth-rdy.com/b/abc?x=1')).toBe('https://vibeboard.praneeth-rdy.com/b/abc?x=1')
+    expect(safeReturn('https://remember.praneeth-rdy.com/')).toBe('https://remember.praneeth-rdy.com/')
   })
   it('rejects anything else', () => {
     for (const bad of [
@@ -19,10 +19,10 @@ describe('safeReturn', () => {
       'https://praneeth-rdy.com@evil.com/',
       '',
       null,
-    ]) expect(safeReturn(bad as string | null, false)).toBeNull()
+    ]) expect(safeReturn(bad as string | null)).toBeNull()
   })
-  it('allows localhost only in development', () => {
-    expect(safeReturn('http://localhost:5173/', false)).toBeNull()
-    expect(safeReturn('http://localhost:5173/', true)).toBe('http://localhost:5173/')
+  it('rejects localhost', () => {
+    expect(safeReturn('http://localhost:5173/')).toBeNull()
+    expect(safeReturn('http://127.0.0.1:5180/')).toBeNull()
   })
 })

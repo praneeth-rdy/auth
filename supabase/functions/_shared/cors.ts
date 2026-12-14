@@ -1,8 +1,6 @@
 // Only the auth site calls these functions from a browser.
 const ALLOWED_ORIGINS = new Set([
   'https://auth.praneeth-rdy.com',
-  'http://localhost:5180',
-  'http://127.0.0.1:5180',
 ])
 
 export function corsHeaders(req: Request): Record<string, string> {

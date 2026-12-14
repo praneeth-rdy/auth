@@ -27,7 +27,7 @@ What's configured outside this repo, and where. Secrets are never written here.
 
 - Ref `hmvxrfhmjyzmqrkxyphv`, region ap-northeast-1, org praneeth-rdy, free plan.
 - URL `https://hmvxrfhmjyzmqrkxyphv.supabase.co`. The URL and publishable key reach the front end as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`: from `.env.local` in development, from GitHub repo secrets of the same names in CI.
-- **URL configuration:** Site URL `https://auth.praneeth-rdy.com`; redirect URLs `https://auth.praneeth-rdy.com/**` and `http://localhost:5180/**`.
+- **URL configuration:** Site URL `https://auth.praneeth-rdy.com`; redirect URL `https://auth.praneeth-rdy.com/**` only (the localhost entry used during setup was removed on 2026-12-14).
 - **Email provider:** enabled; confirm email on; secure email change on; minimum password length 8; email OTP expiry 600 s; email OTP length 6.
 - **SMTP** *(saved 2026-12-14; the owner pasted the API key)*: custom SMTP on; sender `no-reply@praneeth-rdy.com`, name `praneeth-rdy`; host `smtp.resend.com`, port 465, username `resend`, password = Resend API key.
 - **Email templates** *(set 2026-12-14)*: Confirm sign up and Magic link or OTP (subject "Your verification code") and Reset password (subject "Your password reset code") show `{{ .Token }}`, the 6-digit code, rather than a link, because the site asks for the code. Plain branded HTML: "> praneeth-rdy", heading, one line, the code, a 10-minute note.
