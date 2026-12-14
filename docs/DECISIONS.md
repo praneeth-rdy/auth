@@ -74,3 +74,10 @@ Decisions made while building auth.praneeth-rdy.com and optional sync. Newest la
 - **The Google button is hidden** (`PROVIDERS.google = false`) until the Google OAuth client is set up, so nobody meets a broken button. *(Claude)*
 - **Routes:** `/`, `/signup`, `/signup/verify`, `/signup/password`, `/forgot`, `/forgot/code`, `/forgot/password`, `/forgot/done`, `/callback`, `/redirecting`, `/account`, `/account/pending`, `/account/apps/:app/delete`, `/account/delete`, `/account/delete/confirm`, `/account/deleted`, `/terms`, `/privacy`. GitHub Pages has no rewrites, so the build writes an `index.html` copy per top-level route plus `404.html`; deeper routes load through `404.html`. *(Claude)*
 - **Front-end Supabase values come from the environment**, not the code: `.env.local` (gitignored) in development and GitHub repo secrets `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` in CI. The build stops if either is missing. The publishable key still ends up in the built JavaScript, as every browser needs it; keeping it out of the repo just keeps configuration in one place. *(owner, 2026-12-14)*
+
+### App sync decisions (2026-12-14)
+- **Settings stay per device** in every app (theme, haptics, session size and the like are not synced). *(owner)*
+- **"Delete everything" / "Delete all data" in an app deletes the account copy too**, so it removes that data on every synced device. Deleting only locally isn't offered, because the next sync would bring the data back. *(owner)*
+- **The apps' product line stays "No account needed".** Sign in and sign up are optional; copy says data is saved in this browser, with optional sign-in to sync. *(owner)*
+- **Fixed before release:** remember undo after push no longer brings a review back; remember prunes deletion records after 90 days (as nxt does); nxt backup import no longer double-counts other devices' streak days; vibeboard keeps boards from a previous account out of a newly signed-in account; vibeboard writes board content to versioned files so a row always points to its exact content. *(owner)*
+- **vibeboard's structured data no longer calls it MIT / open source.** *(owner)*
