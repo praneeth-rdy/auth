@@ -1,6 +1,6 @@
 # Sync spec for the apps
 
-How vibeboard, nxt and remember add optional sync. Status: spec; not yet built into any app.
+How vibeboard, nxt and remember add optional sync. Status: built on each app's `sync` branch (2026-12-14), not yet deployed.
 
 ## Principles
 
@@ -34,9 +34,9 @@ Same URL, publishable key (from env / repo secrets) and cookie options as `src/l
 
 | App | Kinds |
 | --- | --- |
-| nxt | to be listed when built (from the `nxt:data` store) |
-| remember | to be listed when built (from the `remember:v1` store) |
-| vibeboard | `board` (metadata) + Storage file per board |
+| nxt | `task`, `list` (whole object each); `done` (one per device: `{ log: { date: count } }`, summed for streaks); `settings` (id `settings`: theme, haptics, reduceMotion) |
+| remember | `stack`, `card` (whole object; a card carries its review state); `log` (id = UTC day `YYYY-MM-DD`, `{ entries }`, entries from devices are combined); `settings` (id `settings`) |
+| vibeboard | `board` (id = board id; data `{ name, createdAt, docUpdatedAt, tooLarge? }`) + Storage file `<uid>/vibeboard/<boardId>.json` = `{ type: "vibeboard-board", version: 1, doc }`. View position and thumbnails stay per device. Pulls before pushing, since Storage files aren't last-writer-wins |
 
 ## When the cloud copy goes away
 
