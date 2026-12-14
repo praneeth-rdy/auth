@@ -28,15 +28,15 @@ Same URL, publishable key (from env / repo secrets) and cookie options as `src/l
 - **Push:** on each local change, upsert `sync_items (app, kind, id, data, deleted, updated_at)`. Debounce, batch, retry when back online. Deletes become `deleted: true` (tombstones), never row deletes.
 - **Pull:** on load, on focus and every few minutes, select rows with `server_updated_at > last_pulled` and apply those whose `updated_at` is newer than the local copy.
 - Update `app_states.last_synced_at` after a successful sync.
-- vibeboard board contents (with images) go to Storage at `<uid>/vibeboard/<boardId>.json`; the `board` item in `sync_items` holds metadata and the file's `updated_at`.
+- vibeboard board contents (with images) go to Storage at `<uid>/vibeboard/<boardId>/<docUpdatedAt>.json` (a new file per content version); the `board` item in `sync_items` holds metadata and `docUpdatedAt`.
 
 ## Kinds
 
 | App | Kinds |
 | --- | --- |
-| nxt | `task`, `list` (whole object each); `done` (one per device: `{ log: { date: count } }`, summed for streaks); `settings` (id `settings`: theme, haptics, reduceMotion) |
-| remember | `stack`, `card` (whole object; a card carries its review state); `log` (id = UTC day `YYYY-MM-DD`, `{ entries }`, entries from devices are combined); `settings` (id `settings`) |
-| vibeboard | `board` (id = board id; data `{ name, createdAt, docUpdatedAt, tooLarge? }`) + Storage file `<uid>/vibeboard/<boardId>.json` = `{ type: "vibeboard-board", version: 1, doc }`. View position and thumbnails stay per device. Pulls before pushing, since Storage files aren't last-writer-wins |
+| nxt | `task`, `list` (whole object each); `done` (one per device: `{ log: { date: count } }`, summed for streaks). Settings stay per device |
+| remember | `stack`, `card` (whole object; a card carries its review state); `log` (id = UTC day `YYYY-MM-DD`, `{ entries }`, entries from devices are combined), with undo tombstones keyed `<time>|<cardId>`. Settings stay per device |
+| vibeboard | `board` (id = board id; data `{ name, createdAt, docUpdatedAt, tooLarge? }`) + Storage file `<uid>/vibeboard/<boardId>/<docUpdatedAt>.json` = `{ type: "vibeboard-board", version: 1, doc }`. View position and thumbnails stay per device. Each board remembers which account it synced with, so signing in with another account never mixes boards. Pulls before pushing, since Storage files aren't last-writer-wins |
 
 ## Offline
 
