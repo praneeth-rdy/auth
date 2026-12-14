@@ -20,7 +20,7 @@ export const COOKIE_DOMAIN: string | undefined =
 export const HELP_EMAIL = 'contact@praneeth-rdy.com'
 
 // Microsoft stays hidden until a Microsoft Entra app is configured in Supabase.
-export const PROVIDERS = { google: false, microsoft: false } as const
+export const PROVIDERS = { google: true, microsoft: false } as const
 
 // Proposed defaults from the design, matched to the Supabase Auth settings.
 export const CODE_LENGTH = 6

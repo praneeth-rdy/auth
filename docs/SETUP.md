@@ -36,13 +36,13 @@ What's configured outside this repo, and where. Secrets are never written here.
 - **Database:** `supabase/migrations/` (see [DATABASE.md](DATABASE.md)). Extensions `pg_cron` and `pg_net`.
 - **Edge Functions:** `account-delete` and `purge`, both deployed with verify_jwt off (they check auth themselves; see DATABASE.md). Deploy: `npx supabase@2 functions deploy <name> --project-ref hmvxrfhmjyzmqrkxyphv --no-verify-jwt`.
 
-## Google sign-in *(to do)*
+## Google sign-in *(live 2026-12-14)*
 
-- Google Cloud project and OAuth client under `praneeth.kolanu.iitkgp@gmail.com`.
-- OAuth consent screen: app name praneeth-rdy, scopes email, profile, openid; home page, privacy and terms links on auth.praneeth-rdy.com.
+- Google Cloud project `praneeth-rdy-auth` and OAuth client "auth.praneeth-rdy.com (Supabase)" under `praneeth.kolanu.iitkgp@gmail.com`. Client ID `490135758153-o2o359jusij39n98klhnaknsbetpmqm9.apps.googleusercontent.com` (public).
+- Google Auth Platform: app name praneeth-rdy, External, **In production** (published 2026-12-14; only basic scopes, no logo, so no verification needed); home page, privacy and terms links on auth.praneeth-rdy.com; authorised domains praneeth-rdy.com and the Supabase project domain.
 - OAuth client type Web; authorised JavaScript origin `https://auth.praneeth-rdy.com`; redirect URI `https://hmvxrfhmjyzmqrkxyphv.supabase.co/auth/v1/callback`.
 - Client ID and secret go in Supabase → Sign In / Providers → Google (the owner pastes the secret).
-- After that, set `PROVIDERS.google` to `true` in `src/config.ts`.
+- `PROVIDERS.google` is `true` in `src/config.ts`.
 
 ## GitHub
 
