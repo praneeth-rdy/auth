@@ -50,6 +50,10 @@ export function Privacy() {
       <p>
         One sign-in cookie on praneeth-rdy.com keeps you signed in across the apps. There are no advertising cookies, and this sign-in site doesn't use analytics.
       </p>
+      <p>
+        The sign-in and create-account pages load Google's sign-in button from Google, so Google may see your visit to those pages and use its own cookies, as described in
+        Google's privacy policy. The apps themselves don't load it.
+      </p>
 
       <h2>What it's used for</h2>
       <p>Only to sign you in and to sync your data between your devices. It isn't sold, shared for advertising, or used to profile you.</p>

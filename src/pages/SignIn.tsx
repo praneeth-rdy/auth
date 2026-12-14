@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { supabase } from '@/lib/supabase'
 import { avatarUrl, displayName, firstName, useSession } from '@/lib/session'
@@ -6,6 +6,7 @@ import { friendly } from '@/lib/errors'
 import { getReturn, returnApp } from '@/lib/returnTo'
 import { isEmail } from '@/lib/flow'
 import { PROVIDERS } from '@/config'
+import { renderGoogleButton } from '@/lib/google'
 import { AppsRow, Button, Card, Divider, Field, GoogleMark, Layout, Muted, Notice, PasswordField, Title, Waiting } from '@/ui/kit'
 
 export function backToApp() {
@@ -24,26 +25,63 @@ export async function continueWithGoogle(): Promise<string | null> {
 }
 
 export function ProviderButtons({ onError }: { onError: (m: string) => void }) {
+  const navigate = useNavigate()
+  const slot = useRef<HTMLDivElement>(null)
+  // 'google': Google's own button is drawn; 'fallback': it couldn't load, so
+  // our button runs the redirect flow instead.
+  const [mode, setMode] = useState<'loading' | 'google' | 'fallback'>('loading')
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (!PROVIDERS.google || !slot.current) return
+    let live = true
+    renderGoogleButton(slot.current, async (token, nonce) => {
+      setBusy(true)
+      const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token, nonce })
+      if (!live) return
+      if (error) {
+        setBusy(false)
+        onError(friendly(error).message)
+        return
+      }
+      navigate('/redirecting', { replace: true })
+    })
+      .then(() => live && setMode('google'))
+      .catch(() => live && setMode('fallback'))
+    return () => {
+      live = false
+    }
+  }, [navigate, onError])
+
   if (!PROVIDERS.google && !PROVIDERS.microsoft) return null
   return (
     <>
       {PROVIDERS.google && (
-        <Button
-          variant="secondary"
-          loading={busy}
-          onClick={async () => {
-            setBusy(true)
-            const err = await continueWithGoogle()
-            if (err) {
-              setBusy(false)
-              onError(err)
-            }
-          }}
-        >
-          {!busy && <GoogleMark />}
-          Continue with Google
-        </Button>
+        <>
+          <div
+            ref={slot}
+            aria-busy={mode === 'loading' || busy}
+            className="flex justify-center"
+            style={{ minHeight: mode === 'fallback' ? 0 : 44, display: mode === 'fallback' ? 'none' : undefined }}
+          />
+          {mode === 'fallback' && (
+            <Button
+              variant="secondary"
+              loading={busy}
+              onClick={async () => {
+                setBusy(true)
+                const err = await continueWithGoogle()
+                if (err) {
+                  setBusy(false)
+                  onError(err)
+                }
+              }}
+            >
+              {!busy && <GoogleMark />}
+              Continue with Google
+            </Button>
+          )}
+        </>
       )}
       <Divider />
     </>

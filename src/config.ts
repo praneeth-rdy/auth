@@ -22,6 +22,11 @@ export const HELP_EMAIL = 'contact@praneeth-rdy.com'
 // Microsoft stays hidden until a Microsoft Entra app is configured in Supabase.
 export const PROVIDERS = { google: true, microsoft: false } as const
 
+// Public OAuth client ID (not a secret) of "auth.praneeth-rdy.com (Supabase)"
+// in Google Cloud project praneeth-rdy-auth. It must also be in Supabase's
+// Google provider "Client IDs" so Supabase accepts its ID tokens.
+export const GOOGLE_CLIENT_ID = '490135758153-o2o359jusij39n98klhnaknsbetpmqm9.apps.googleusercontent.com'
+
 // Proposed defaults from the design, matched to the Supabase Auth settings.
 export const CODE_LENGTH = 6
 export const CODE_VALID_MINUTES = 10
