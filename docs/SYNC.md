@@ -1,6 +1,6 @@
 # Sync spec for the apps
 
-How vibeboard, nxt and remember add optional sync. Status: built on each app's `sync` branch (2026-12-14), not yet deployed.
+How vibeboard, nxt and remember add optional sync. Status: live in all three apps since 2026-12-14 (merged from each app's `sync` branch).
 
 ## Principles
 
