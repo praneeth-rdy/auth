@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+
+/* Tokens from the design rules (portfolio brand book v1.0). */
+@theme {
+  --font-sans: Mulish, system-ui, sans-serif;
+  --color-ink: #131313;
+  --color-paper: #f8f8f8;
+  --color-sky: #3eb0ef;
+  --color-link: #086b9f;
+  --color-link-hover: #0f5f8a;
+  --color-quiet: #5e5e5e;
+  --color-body: #454545;
+  --color-rule: #d9dfe2;
+  --color-error: #b42318;
+  --color-error-bg: #fdecea;
+  --color-success: #17673b;
+  --color-success-bg: #e6f4ec;
+  --color-info-bg: #eaf6fd;
+  --ease-out-expo: cubic-bezier(0.075, 0.82, 0.165, 1);
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-link);
+}
+a:hover {
+  color: var(--color-link-hover);
+}
+
+/* Focus: 3px sky ring on inputs, 2px outline on links and buttons. */
+input:focus {
+  outline: none;
+  border-color: var(--color-sky) !important;
+  box-shadow: 0 0 0 3px rgb(62 176 239 / 0.28);
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-sky);
+  outline-offset: 3px;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes rise-sm {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 40;
+  }
+}
+@keyframes bar {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+@keyframes run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.anim-rise {
+  animation: rise 0.5s var(--ease-out-expo) both;
+}
+.anim-rise-sm {
+  animation: rise-sm 0.3s var(--ease-out-expo) both;
+}
+.anim-shake {
+  animation: shake 0.4s ease both;
+}
+.anim-pop {
+  animation: pop 0.25s ease both;
+}
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Mobile: no card, content sits on white with 22px side padding. */
+@media (max-width: 520px) {
+  body {
+    background: #fff;
+  }
+  .card {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 8px 2px !important;
+  }
+  .page-bg {
+    background: #fff !important;
+  }
+  .logo-band {
+    opacity: 0.05 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

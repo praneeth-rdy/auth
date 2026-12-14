@@ -1,0 +1,52 @@
+# Setup of outside services
+
+What's configured outside this repo, and where. Secrets are never written here.
+
+## DNS (Namecheap, praneeth-rdy.com → Advanced DNS)
+
+| Type | Host | Value | For |
+| --- | --- | --- | --- |
+| CNAME | `auth` | `praneeth-rdy.github.io.` | GitHub Pages |
+| CNAME | `send` | `send.forge.rmta.net.` | Resend return path (bounces, SPF) |
+| CNAME | `rsend` | `rsend-apne1.forge.rmta.net.` | Resend |
+| TXT | `resend._domainkey` | `p=MIGfMA0…AQAB` (DKIM public key, from Resend) | Resend DKIM |
+
+- Zoho's root MX (`mx`, `mx2`, `mx3.zoho.in`) and SPF are untouched.
+- Resend's optional receiving MX (`receive-apne1.forge.rmta.net`) was deliberately **not** added: no mail is received through Resend.
+- All records verified on `dns1.registrar-servers.com`, 2026-12-14.
+
+## Resend
+
+- Account: "Continue with Google" with `praneeth.kolanu.iitkgp@gmail.com`.
+- Domain `praneeth-rdy.com`, region Tokyo (ap-northeast-1), return path `send`, open/click tracking off. Status **Verified** (2026-12-14).
+- An API key with sending access is used in two places, both pasted by the owner:
+  1. Supabase → Authentication → Emails → SMTP Settings → Password.
+  2. Supabase Edge Function secret `RESEND_API_KEY` (used by `account-delete` for the deletion notice).
+
+## Supabase project `open-tools`
+
+- Ref `hmvxrfhmjyzmqrkxyphv`, region ap-northeast-1, org praneeth-rdy, free plan.
+- URL `https://hmvxrfhmjyzmqrkxyphv.supabase.co`. The URL and publishable key reach the front end as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`: from `.env.local` in development, from GitHub repo secrets of the same names in CI.
+- **URL configuration:** Site URL `https://auth.praneeth-rdy.com`; redirect URLs `https://auth.praneeth-rdy.com/**` and `http://localhost:5180/**`.
+- **Email provider:** enabled; confirm email on; secure email change on; minimum password length 8; email OTP expiry 600 s; email OTP length 6.
+- **SMTP** *(values entered 2026-12-14; waiting for the owner to paste the API key and save)*: custom SMTP on; sender `no-reply@praneeth-rdy.com`, name `praneeth-rdy`; host `smtp.resend.com`, port 465, username `resend`, password = Resend API key.
+- **Email templates** *(to do, after SMTP is saved)*: Confirm signup, Magic link and Reset password show `{{ .Token }}` (the 6-digit code) rather than a link, because the site asks for the code.
+- **Rate limits** *(to do)*: the minimum interval between emails to one address is 30 s, matching the "Resend code in 0:30" timer.
+- **Google provider:** see below.
+- **Database:** `supabase/migrations/` (see [DATABASE.md](DATABASE.md)). Extensions `pg_cron` and `pg_net`.
+- **Edge Functions:** `account-delete` and `purge`, both deployed with verify_jwt off (they check auth themselves; see DATABASE.md). Deploy: `npx supabase@2 functions deploy <name> --project-ref hmvxrfhmjyzmqrkxyphv --no-verify-jwt`.
+
+## Google sign-in *(to do)*
+
+- Google Cloud project and OAuth client under `praneeth.kolanu.iitkgp@gmail.com`.
+- OAuth consent screen: app name praneeth-rdy, scopes email, profile, openid; home page, privacy and terms links on auth.praneeth-rdy.com.
+- OAuth client type Web; authorised JavaScript origin `https://auth.praneeth-rdy.com`; redirect URI `https://hmvxrfhmjyzmqrkxyphv.supabase.co/auth/v1/callback`.
+- Client ID and secret go in Supabase → Sign In / Providers → Google (the owner pastes the secret).
+- After that, set `PROVIDERS.google` to `true` in `src/config.ts`.
+
+## GitHub
+
+- Repo `praneeth-rdy/auth` (public). CI: `.github/workflows/build-export.yaml` publishes `dist/` to the `build` branch.
+- Pages *(to do)*: deploy from branch `build`, root; custom domain `auth.praneeth-rdy.com` (also in `public/CNAME`); enforce HTTPS.
+- Repo secrets `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (set 2026-12-14), passed to `npm run build`. The build fails if either is missing.
+- Optional repo secret `TOKEN` (a PAT) so the push to `build` triggers the Pages build, as in the sibling repos.

@@ -1,0 +1,76 @@
+# Decision log
+
+Decisions made while building auth.praneeth-rdy.com and optional sync. Newest last. Each entry says what was decided, why, and who decided it.
+
+## 2026-12-14
+
+### Scope
+- **One shared sign-in at `auth.praneeth-rdy.com`** for the praneeth-rdy apps, built on Supabase. *(owner)*
+- **Accounts are optional.** The apps keep working exactly as they do now, with no login and no prompts. Only someone who wants their data saved and synced signs up. *(owner)*
+- **Sync covers vibeboard, nxt and remember only**, the three apps in the designs. CV-Buddy is left out for now. *(owner)*
+- The auth site's text stays app-neutral ("vibeboard, nxt, remember & many more"), so new apps can be added without copy changes. *(design)*
+
+### Stack and hosting
+- **The auth front end uses the same stack as the apps:** React, TypeScript, Vite and Tailwind. *(owner)*
+- **It's hosted on GitHub Pages**, like the other apps: CI builds on every push to `main` and publishes `dist/` to the `build` branch. *(Claude, matching the sibling repos)*
+- **DNS:** a CNAME record `auth` → `praneeth-rdy.github.io.` in Namecheap (added 2026-12-14 and checked on Namecheap's nameservers). *(owner asked; Claude added it)*
+
+### Supabase
+- **Project:** the existing `open-tools` project (ref `hmvxrfhmjyzmqrkxyphv`, region ap-northeast-1 / Tokyo, org `praneeth-rdy`). It was empty when this work started. *(Claude, as it was created for this the same day)*
+- The browser uses the **publishable key** (`sb_publishable_…`). It's safe to ship in the browser because row-level security protects every row. The service-role key is never put in a front end.
+
+### Sign-in methods
+- **First release: email + password, and Google.** The Microsoft button stays hidden until a Microsoft Entra app is set up. *(owner)*
+- **Google Cloud and the OAuth app** are under `praneeth.kolanu.iitkgp@gmail.com`. *(owner)*
+- **Sign-up follows the design:** name + email, then a 6-digit email code, then a password. In Supabase terms: `signInWithOtp` → `verifyOtp(type: 'email')` → `updateUser({ password })`.
+- **Password reset follows the design:** email, then a 6-digit code, then a new password, then other sessions are signed out. In Supabase terms: `resetPasswordForEmail` → `verifyOtp(type: 'recovery')` → `updateUser` → `signOut({ scope: 'others' })`.
+- **Codes:** 6 digits, valid for 10 minutes, resend after 30 seconds (the design's proposed defaults, set in Supabase Auth settings).
+
+### Email sending
+- **Supabase's built-in sender can't be used:** it only delivers to the project team, at about 2 emails an hour.
+- **Zoho's free plan can't be used either:** Zoho Mail settings show POP as paid-only and IMAP as "not available for your account". Zoho requires IMAP or POP to be on before it accepts SMTP from outside apps. *(checked in Zoho, 2026-12-14)*
+- **Decision: Resend (free tier, 3,000 emails a month, 100 a day)** sends the auth emails as `no-reply@praneeth-rdy.com` through Supabase's custom SMTP settings. *(owner)*
+  - **Resend account:** created with "Continue with Google" using `praneeth.kolanu.iitkgp@gmail.com`. *(owner)*
+  - **DNS:** Resend's records go on the `send` subdomain (return path / bounce MX and SPF) and on `resend._domainkey` (DKIM). The root domain's MX and SPF stay Zoho's, so `hi@` and its aliases are unaffected.
+
+### Help, legal, analytics
+- **Help** links to `contact@praneeth-rdy.com`, an existing Zoho alias. *(owner)*
+- **Terms and Privacy** are short, plain pages that state only facts true of the build: what's stored, where it's stored, that it's optional, and how to delete it. The owner reviews them. *(owner)*
+- **No analytics on the auth site.** *(owner)*
+
+### Account and data deletion (design update, 2026-12-14)
+- **An Account page** lets people edit their profile, see their sign-in methods, and download or delete one app's synced data. It also has "Sign out everywhere" and "Delete account". *(design)*
+- **Deleting one app's data** asks the person to type DELETE. The data can be restored from the Account page for 30 days, then it's purged. *(design)*
+- **Deleting the account** happens in two steps: an optional download, then typing DELETE. The person is signed out everywhere at once, and signing in within 30 days lets them cancel. After 30 days the account and everything synced to it are deleted permanently. A confirmation email is sent. *(design)*
+- The 30-day grace period is the design's proposed default. *(design)*
+
+### Session sharing across subdomains
+- The Supabase session is kept in **a cookie on `.praneeth-rdy.com`** (Secure, SameSite=Lax), so every app subdomain can read it. `@supabase/ssr`'s `createBrowserClient` is used with a cookie domain.
+- **Differs from the design's suggestion:** the design suggests an HttpOnly cookie. That needs a server to set it, and these sites are static GitHub Pages, so the cookie is readable by JavaScript on the praneeth-rdy.com subdomains. This is the standard Supabase browser setup. Any script running on any `*.praneeth-rdy.com` subdomain could read the session, so the apps must never load untrusted third-party scripts on pages that touch sync. *(Claude; flagged to the owner)*
+- **Return URLs are allowlisted:** `https://vibeboard.praneeth-rdy.com`, `https://nxt.praneeth-rdy.com`, `https://remember.praneeth-rdy.com`, plus `localhost` in development builds only. Any other `return` value is ignored.
+
+### Sync model
+- **Per item, not one snapshot per app.** *(owner)*
+  - Each task, list, card, stack or board is its own row.
+  - The newest edit of each item wins (last writer wins on a client-side `updated_at`).
+  - Deletes are recorded as tombstones, so they sync too.
+  - Two devices editing different items never clash.
+- **vibeboard board contents go to Supabase Storage**, not a table row, because embedded images can make a board several MB. *(Claude)*
+- **Sync is added to each app by this repo's Claude session, after auth is live**, one app at a time. The app's privacy copy and CLAUDE.md rules are updated at the same time (for example vibeboard's "never imply sync or a cloud" and nxt/remember's "data never leaves the browser"). *(owner)*
+- The apps make **no network calls to Supabase for signed-out visitors.** *(owner: "no logins or noise")*
+
+### Git
+- **No Claude co-author or attribution lines in commits**, matching every sibling repo's CLAUDE.md. *(owner's standing rule)*
+
+### Build details and differences from the design (2026-12-14)
+- **Resend:** domain verified, region Tokyo, tracking off. DNS records are listed in [SETUP.md](SETUP.md). Resend's receiving MX was deliberately not added. *(Claude)*
+- **Deletion runs on Supabase:** an Edge Function `account-delete` schedules it (sets `delete_after`, signs out everywhere, emails the notice); a daily pg_cron job calls `purge`. See [DATABASE.md](DATABASE.md). *(Claude)*
+- **People can cancel deletion but not schedule it directly** (RLS only allows setting `delete_after` back to null), so scheduling always comes with the sign-out everywhere. *(Claude)*
+- **"N tries left" isn't shown** on wrong codes: Supabase doesn't expose a remaining-tries count. *(Claude)*
+- **Wrong and expired codes share one message** ("That code isn't right, or it has expired…"): Supabase returns `otp_expired` for both. *(Claude)*
+- **"There's already an account with this email" is found after the code, not before:** checking first would tell anyone whether an email has an account. The code signs in to the existing account; one that already has a password skips step 3. *(Claude)*
+- **The forgot-password page can't say "this account uses Google"** for the same reason; the design's general note is shown instead. *(Claude)*
+- **`user_metadata.has_password`** marks accounts that set a password; it only changes which screen is shown, never what anyone can access (user metadata is editable by the user). *(Claude)*
+- **The Google button is hidden** (`PROVIDERS.google = false`) until the Google OAuth client is set up, so nobody meets a broken button. *(Claude)*
+- **Routes:** `/`, `/signup`, `/signup/verify`, `/signup/password`, `/forgot`, `/forgot/code`, `/forgot/password`, `/forgot/done`, `/callback`, `/redirecting`, `/account`, `/account/pending`, `/account/apps/:app/delete`, `/account/delete`, `/account/delete/confirm`, `/account/deleted`, `/terms`, `/privacy`. GitHub Pages has no rewrites, so the build writes an `index.html` copy per top-level route plus `404.html`; deeper routes load through `404.html`. *(Claude)*
+- **Front-end Supabase values come from the environment**, not the code: `.env.local` (gitignored) in development and GitHub repo secrets `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` in CI. The build stops if either is missing. The publishable key still ends up in the built JavaScript, as every browser needs it; keeping it out of the repo just keeps configuration in one place. *(owner, 2026-12-14)*
