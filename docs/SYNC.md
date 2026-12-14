@@ -38,6 +38,12 @@ Same URL, publishable key (from env / repo secrets) and cookie options as `src/l
 | remember | `stack`, `card` (whole object; a card carries its review state); `log` (id = UTC day `YYYY-MM-DD`, `{ entries }`, entries from devices are combined); `settings` (id `settings`) |
 | vibeboard | `board` (id = board id; data `{ name, createdAt, docUpdatedAt, tooLarge? }`) + Storage file `<uid>/vibeboard/<boardId>.json` = `{ type: "vibeboard-board", version: 1, doc }`. View position and thumbnails stay per device. Pulls before pushing, since Storage files aren't last-writer-wins |
 
+## Offline
+
+- Everyone can use the apps offline, signed in or not. The sync code is not in the offline cache; when it can't load (offline) it is retried on `online`, focus and visibility.
+- When sync starts, it uploads everything changed since the last successful sync, found from stored edit times, not only changes it watched while running.
+- Status while signed in and offline: "Offline · changes will sync when you're back online".
+
 ## When the cloud copy goes away
 
 - If reads start failing with RLS (app data deleted on the account page, or the account scheduled for deletion), the app stops syncing, keeps local data untouched, and shows a quiet note in settings: "Sync is off: this app's data was deleted from your account."
