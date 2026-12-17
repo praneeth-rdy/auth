@@ -1,7 +1,7 @@
 {
   "name": "auth",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "One optional sign-in for the praneeth-rdy apps, at auth.praneeth-rdy.com.",
   "scripts": {
