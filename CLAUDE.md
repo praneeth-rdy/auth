@@ -9,6 +9,7 @@ The shared, optional sign-in at auth.praneeth-rdy.com for vibeboard, nxt and rem
 - Only the publishable key goes in front-end code. Never a secret or service-role key.
 - Never type API keys, passwords or tokens into dashboards; the owner pastes them.
 - New tables need RLS and explicit GRANTs. Run Supabase advisors after schema changes, and put every schema change in `supabase/migrations/`.
+- The admin panel (repo `praneeth-rdy/admin`) uses the `admin` Edge Function and the admin SQL functions here; see docs/DATABASE.md "Admin". A new app can add `public.admin_metrics_<app>(uuid)` for its numbers.
 - Return URLs are allowlisted in `src/lib/returnTo.ts`. Adding an app means adding its origin there, in `src/lib/apps.ts`, in the `app` check constraint, and in the purge function's app list.
 - Copy follows the design: sentence case, no exclamation marks, one primary action per screen, errors with `role=alert`, reduced motion turns animation off.
 - Terms and Privacy state only facts true of the build. Update them when what's stored or where changes, and ask the owner to review.

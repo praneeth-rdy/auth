@@ -1,9 +1,11 @@
 import { APPS, type App } from './apps'
 
-// Where to send people after they sign in. Only the apps' own origins are
-// accepted; anything else is ignored.
+// Where to send people after they sign in. Only the apps' own origins and the
+// admin panel are accepted; anything else is ignored. The admin panel is not
+// an app (it syncs nothing), so it is not in APPS.
 const KEY = 'auth:return'
-const ALLOWED_ORIGINS = new Set(APPS.map((a) => a.origin))
+export const ADMIN_ORIGIN = 'https://admin.praneeth-rdy.com'
+const ALLOWED_ORIGINS = new Set([...APPS.map((a) => a.origin), ADMIN_ORIGIN])
 
 export function safeReturn(raw: string | null | undefined): string | null {
   if (!raw) return null

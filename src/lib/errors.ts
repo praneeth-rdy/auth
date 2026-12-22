@@ -10,6 +10,7 @@ export type ErrorKind =
   | 'rate_limited'
   | 'weak_password'
   | 'same_password'
+  | 'suspended'
   | 'network'
   | 'unknown'
 
@@ -36,6 +37,8 @@ export function friendly(err: unknown): FriendlyError {
       return { kind: 'rate_limited', message: 'Too many tries. For your safety, wait a few minutes before trying again.' }
     case 'weak_password':
       return { kind: 'weak_password', message: 'This password is too weak. Try a short phrase of 3 or 4 words.' }
+    case 'user_banned':
+      return { kind: 'suspended', message: 'This account is suspended. Questions: contact@praneeth-rdy.com' }
     case 'same_password':
       return { kind: 'same_password', message: 'Choose a password you haven’t used here before.' }
   }

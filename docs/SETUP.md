@@ -7,6 +7,7 @@ What's configured outside this repo, and where. Secrets are never written here.
 | Type | Host | Value | For |
 | --- | --- | --- | --- |
 | CNAME | `auth` | `praneeth-rdy.github.io.` | GitHub Pages |
+| CNAME | `admin` | `praneeth-rdy.github.io.` | GitHub Pages, admin panel (added 2026-12-22, TTL Automatic) |
 | CNAME | `send` | `send.forge.rmta.net.` | Resend return path (bounces, SPF) |
 | CNAME | `rsend` | `rsend-apne1.forge.rmta.net.` | Resend |
 | TXT | `resend._domainkey` | `p=MIGfMA0…AQAB` (DKIM public key, from Resend) | Resend DKIM |
@@ -34,7 +35,9 @@ What's configured outside this repo, and where. Secrets are never written here.
 - **Rate limits** *(set 2026-12-14)*: minimum interval per user 30 s, matching the "Resend code in 0:30" timer. Emails per hour left at 30 (Resend's free tier allows 100 a day).
 - **Google provider:** see below.
 - **Database:** `supabase/migrations/` (see [DATABASE.md](DATABASE.md)). Extensions `pg_cron` and `pg_net`.
-- **Edge Functions:** `account-delete` and `purge`, both deployed with verify_jwt off (they check auth themselves; see DATABASE.md). Deploy: `npx supabase@2 functions deploy <name> --project-ref hmvxrfhmjyzmqrkxyphv --no-verify-jwt`.
+- **Edge Functions:** `account-delete`, `purge` and `admin` (2026-12-22), all deployed with verify_jwt off (they check auth themselves; see DATABASE.md). Deploy: `npx supabase@2 functions deploy <name> --project-ref hmvxrfhmjyzmqrkxyphv --no-verify-jwt`.
+
+- **Admin role** *(2026-12-22)*: given once with SQL, `update auth.users set raw_app_meta_data = jsonb_set(raw_app_meta_data, '{roles}', '["admin"]') where email = '<admin email>'`. Holder: praneeth.kolanu.iitkgp@gmail.com.
 
 ## Google sign-in *(live 2026-12-14)*
 

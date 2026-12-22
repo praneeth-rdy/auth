@@ -7,12 +7,17 @@ describe('safeReturn', () => {
     expect(safeReturn('https://vibeboard.praneeth-rdy.com/b/abc?x=1')).toBe('https://vibeboard.praneeth-rdy.com/b/abc?x=1')
     expect(safeReturn('https://remember.praneeth-rdy.com/')).toBe('https://remember.praneeth-rdy.com/')
   })
+  it('accepts the admin panel', () => {
+    expect(safeReturn('https://admin.praneeth-rdy.com/users')).toBe('https://admin.praneeth-rdy.com/users')
+  })
   it('rejects anything else', () => {
     for (const bad of [
       'https://evil.com',
       'https://nxt.praneeth-rdy.com.evil.com/',
       'http://nxt.praneeth-rdy.com/',
       'https://cvbuddy.praneeth-rdy.com/',
+      'http://admin.praneeth-rdy.com/',
+      'https://admin.praneeth-rdy.com.evil.com/',
       'javascript:alert(1)',
       '//evil.com',
       '/account',
