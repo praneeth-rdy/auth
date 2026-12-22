@@ -34,7 +34,7 @@ Same URL, publishable key (from env / repo secrets) and cookie options as `src/l
 
 | App | Kinds |
 | --- | --- |
-| nxt | `task`, `list` (whole object each); `done` (one per device: `{ log: { date: count } }`, summed for streaks). Settings stay per device |
+| nxt | `task`, `list` (whole object each); `done` (one per device: `{ log: { date: count } }`, summed for streaks); `habit` (whole object: name, start day, rules over time, optional time of day); `habit_day` (id = `<habitId>:<YYYY-MM-DD>`, `{ count }`, one row per habit per day so days merge separately). Settings stay per device |
 | remember | `stack`, `card` (whole object; a card carries its review state); `log` (id = UTC day `YYYY-MM-DD`, `{ entries }`, entries from devices are combined), with undo tombstones keyed `<time>|<cardId>`. Settings stay per device |
 | vibeboard | `board` (id = board id; data `{ name, createdAt, docUpdatedAt, tooLarge? }`) + Storage file `<uid>/vibeboard/<boardId>/<docUpdatedAt>.json` = `{ type: "vibeboard-board", version: 1, doc }`. View position and thumbnails stay per device. Each board remembers which account it synced with, so signing in with another account never mixes boards. Pulls before pushing, since Storage files aren't last-writer-wins |
 
