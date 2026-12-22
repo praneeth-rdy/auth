@@ -91,7 +91,7 @@ const handler = withSupabase({ auth: 'user' }, async (req, ctx) => {
         const status = str(body.status, 20)
         const app = str(body.app, 41)
         const provider = str(body.provider, 40)
-        const page = Number.isInteger(body.page) && (body.page as number) > 0 ? (body.page as number) : 1
+        const page = Number.isInteger(body.page) && (body.page as number) > 0 ? Math.min(body.page as number, 1_000_000) : 1
         return json(
           await rpc(db, 'admin_users', {
             p_search: str(body.search, 200)?.trim() || null,
@@ -118,20 +118,35 @@ const handler = withSupabase({ auth: 'user' }, async (req, ctx) => {
 
     switch (body.action) {
       case 'suspend': {
-        const days = body.days === 7 || body.days === 30 ? body.days : null
+        // `days` is 7, 30 or null ("until unsuspended"). An undo may instead
+        // pass the original `until` (in the future, at most 31 days ahead).
+        let until: Date | null
+        if (typeof body.until === 'string') {
+          const t = Date.parse(body.until)
+          if (!Number.isFinite(t) || t <= Date.now() || t > Date.now() + 31 * DAY) return fail('bad_request')
+          until = new Date(t)
+        } else if (body.days === 7 || body.days === 30) {
+          until = new Date(Date.now() + body.days * DAY)
+        } else if (body.days === null) {
+          until = null
+        } else {
+          return fail('bad_request')
+        }
         const reason = str(body.reason, 200) ?? null
-        const until = days ? new Date(Date.now() + days * DAY) : null
-        const { error } = await db.auth.admin.updateUserById(user.id, { ban_duration: days ? `${days * 24}h` : FOREVER })
-        if (error) throw error
+        // Row first, so sync stops even if the ban step fails; then the ban; then sessions.
         await rpc(db, 'admin_set_suspension', { p_id: user.id, p_until: until?.toISOString() ?? null, p_reason: reason })
+        const hours = until ? `${Math.ceil((until.getTime() - Date.now()) / 3600000)}h` : FOREVER
+        const { error } = await db.auth.admin.updateUserById(user.id, { ban_duration: hours })
+        if (error) throw error
         await rpc(db, 'admin_sign_out', { p_id: user.id })
         return json({ ok: true, until: until?.toISOString() ?? null })
       }
 
       case 'unsuspend': {
+        // Row first, so a failed ban lift still shows as suspended and can be retried.
+        await rpc(db, 'admin_clear_suspension', { p_id: user.id })
         const { error } = await db.auth.admin.updateUserById(user.id, { ban_duration: 'none' })
         if (error) throw error
-        await rpc(db, 'admin_clear_suspension', { p_id: user.id })
         return json({ ok: true })
       }
 

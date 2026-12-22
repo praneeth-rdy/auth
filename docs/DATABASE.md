@@ -55,8 +55,8 @@ All three run with verify_jwt off: the new secret keys are not JWTs, and `accoun
 
 - `private.suspensions` (user_id, until, reason ≤ 200): the only new table. RLS on; a signed-in person may read their own `user_id, until` (for `can_sync`), never the reason.
 - `private.can_sync` also returns false while the account is suspended.
-- Service-role-only functions in `public`: `admin_overview()`, `admin_users(search, status, app, provider, page)` (25 a page), `admin_user(id)`, `admin_set_suspension`, `admin_clear_suspension`, `admin_sign_out` (deletes the user's `auth.sessions`), and per-app `admin_metrics_nxt(uuid)`, `admin_metrics_remember(uuid)`.
-- Per-app metrics convention: `public.admin_metrics_<app>(uuid)` returns `{"main": "<kind>", "numbers": [{"value", "label"}], "line"?}`; found by name, so a new app needs no panel change. Without one, the panel counts each item kind.
+- Service-role-only functions in `public`: `admin_overview()`, `admin_users(search, status, app, provider, page)` (25 a page), `admin_user(id)`, `admin_set_suspension`, `admin_clear_suspension`, `admin_sign_out` (deletes the user's `auth.sessions`), and, in `private` (since `20261222130000_admin_hardening.sql`), per-app `admin_metrics_nxt(uuid)`, `admin_metrics_remember(uuid)`.
+- Per-app metrics convention: `private.admin_metrics_<app>(uuid)` returns `{"main": "<kind>", "numbers": [{"value", "label"}], "line"?}`; found by name, so a new app needs no panel change. Put it in `private` and `revoke all … from public, anon, authenticated`. Errors in it (bad synced data) are caught and shown as "Couldn't count this app's items." Without one, the panel counts each item kind.
 - Helpers in `private` (not executable by any API role): `admin_status`, `admin_app_bytes`, `admin_app_metrics`, `admin_main_kind`.
 
 ## Checks run (2026-12-22, admin)
